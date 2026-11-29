@@ -1,4 +1,4 @@
-// lot-map v0.14.1, hooks/feed.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.14.2, hooks/feed.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // The rows under the map: what is folded into one, what a background task says of itself, and the line of what runs now.
 // Nothing here touches the engine.
                                                     
@@ -91,6 +91,17 @@ export function taskOf(result         )                     {
   const id = (v         )                     => (typeof v === 'string' && /^[\w-]{1,64}$/.test(v) ? v : undefined)
   if (r.status === 'async_launched' || r.status === 'remote_launched') return id(r.agentId) ?? id(r.taskId)
   return id(r.backgroundTaskId) ?? (typeof r.timeoutMs === 'number' ? id(r.taskId) : undefined)
+}
+
+/**
+ * The id of the task a stop ended, read from the answer of Claude Code's own `TaskStop` and for nothing else: the
+ * answer quotes the task's command, which never reaches the map. A task stopped this way sends no notification,
+ * so this answer is the only word that it ended.
+ */
+export function stopOf(result         )                     {
+  if (typeof result !== 'object' || result === null) return undefined
+  const id = (result                           ).task_id
+  return typeof id === 'string' && /^[\w-]{1,64}$/.test(id) ? id : undefined
 }
 
 /**
