@@ -20,8 +20,9 @@ https://alexeyw.github.io/colored-seeds/.
 
 `hustle-to-a-million/` is the home page and Privacy Policy of the game Hustle to a Million (English, Russian
 at `ru/`). Plain HTML, not generated: its source is the `site/` folder of the game's private repository, copied
-here as is. Google Play links to the Privacy Policy, so keep the path. The game's `app-ads.txt` will go to the
-root of this repository: AdMob looks for it at the root of the developer website.
+here as is. Google Play links to the Privacy Policy, so keep the path. The game's `app-ads.txt` is at the
+root of this repository: AdMob looks for it at the root of the developer website. Keep it there; if another
+app with its own AdMob account appears, add its line to the same file.
 
 This repository also holds the Google Search Console verification file for the whole domain. Do not
 delete the `google*.html` file: Google re-checks it, and the Google Cloud OAuth branding of Colored
