@@ -1,4 +1,4 @@
-// lot-map v0.14.2, hooks/setup.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.15.0, hooks/setup.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // What the map is made of and what the person set: the stations, and the mod's options made ready to use.
 // Nothing here touches the engine.
                                          
@@ -50,6 +50,8 @@ function ring(x        , y        , r        )         {
                        
                                                                                                                                                             
                       
+                                                                                                                        
+                     
                                                                                                                                              
                         
                                                                                                                  
@@ -128,6 +130,7 @@ export function setupFrom(options                                    = {})      
     hookReasons: flag(options.hookReasons, false),
     guardedHooks: flag(options.guardedHooks, true),
     openAtStart: flag(options.openAtStart, true),
+    keepClosed: flag(options.keepClosed, false),
     subagentNames: flag(options.subagentNames, false),
     contextCost: flag(options.contextCost, false),
     contextWindow: options.contextWindow === 'compaction' ? 'compaction' : 'model',
