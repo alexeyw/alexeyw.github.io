@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-01",
+  "checked": "2026-12-05",
   "facts": {
-    "stars": 63,
+    "stars": 66,
     "forks": 11,
     "release": "0.15.0",
     "releases": 22,
@@ -39,13 +39,13 @@
       "Room",
       "WorkManager"
     ],
-    "lot_stars": 1227,
-    "lot_forks": 130,
-    "lot_prs": 140,
-    "lot_commits": 142,
-    "lot_outside": 25,
+    "lot_stars": 1256,
+    "lot_forks": 137,
+    "lot_prs": 143,
+    "lot_commits": 147,
+    "lot_outside": 23,
     "lot_langs": 8,
-    "lot_release": "0.15.0",
+    "lot_release": "0.15.1",
     "seeds_downloads": "50K+",
     "seeds_updated": "Oct 31, 2026"
   }

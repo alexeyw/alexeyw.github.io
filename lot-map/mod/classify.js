@@ -1,4 +1,4 @@
-// lot-map v0.15.0, hooks/classify.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.15.1, hooks/classify.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // Which station an action belongs to and what to call it: a name, never content.
 // Nothing here touches the engine.
                                          
@@ -14,12 +14,20 @@ const lastTwo = (path        )         => slashes(path).split('/').filter(Boolea
 
 const HOST = /^(?:[\p{L}\p{N}.-]+|\[[0-9a-f:.]+\])(?::\d+)?$/iu
 
+/** Schemes whose address names no host at all: the scheme is all there is to show. */
+const HOSTLESS = new Set(['mailto', 'data', 'javascript', 'tel', 'sms', 'blob', 'about', 'urn', 'magnet', 'view-source'])
+
 /**
  * Only the host: a login, a password, a path or a query never reach a label.
- * A password may hold `/`, `?` or `#` unencoded, so the first of them is not always where the host ends:
- * `user:pa/ss@host` reads as the host `host`, and an address that can be read both ways gives its scheme alone.
+ * A password may hold `/`, `?` or `#` unencoded, so the first of them is not always where the host ends. An address
+ * that can be read both ways, `name:word/…@…`, gives its scheme alone: the `@` may close a password or stand in a path
+ * or a query, and what follows it may be anything.
  */
 function hostOf(url        )         {
+  // `word:` with no `//` after it and no port: an address with no host (`mailto:`, `data:`), or a login and a password
+  // with no scheme. One of the known hostless schemes is shown by its name; any other word may be a login and is not.
+  const hostless = /^([a-z][a-z0-9+.-]*):(?![/\\]{2})(?!\d*(?:[/?#\\]|$))/i.exec(url)?.[1]
+  if (hostless !== undefined && !/^(?:https?|wss?|ftp)$/i.test(hostless)) return HOSTLESS.has(hostless.toLowerCase()) ? hostless : ''
   // After `http:`, `https:`, `ws:`, `wss:` and `ftp:` any number of slashes, or none, comes before the host: that is
   // how a browser and `new URL` read `https:/a.example/x` and `https:a.example/x`.
   const [, special = '', other = '', rest = ''] = /^(?:(https?|wss?|ftp):[/\\]*|([a-z][a-z0-9+.-]*):\/\/)?(.*)$/is.exec(url) ?? []
@@ -30,8 +38,9 @@ function hostOf(url        )         {
   const beyond = end < 0 ? '' : rest.slice(end)
   let host = first.split('@').pop() ?? ''
   if (!first.startsWith('[') && !first.includes('@') && first.includes(':') && beyond.includes('@')) {
-    // `name:word` before an `@` further on: a port if the word is a number, or else a login and a password.
-    host = /:\d+$/.test(first) ? '' : (rest.slice(rest.lastIndexOf('@') + 1).split(/[/?#\\]/)[0] ?? '')
+    // `name:word` before an `@` further on: a host and its port with an `@` in the path, or a login and a password
+    // with a `/` in it. Neither reading is shown.
+    host = ''
   }
   return HOST.test(host) ? host.slice(0, 40) : scheme
 }
@@ -66,7 +75,8 @@ const FILE_WORDS = new Set(['cat', 'head', 'tail', 'sed', 'grep', 'rg', 'find', 
 const NEUTRAL_WORDS = new Set(['echo', 'printf', 'cd', 'export', 'true', 'false', ':', 'set', 'pwd', 'sleep', 'which', 'test', '[', '[[', 'read', 'local', 'declare', 'typeset', 'readonly', 'unset', 'shopt', 'umask', 'pushd', 'popd', 'wait'])
 const NET_WORDS = new Set(['curl', 'wget', 'gh', 'ssh', 'scp', 'sftp', 'ftp', 'rsync', 'nc', 'ncat', 'telnet', 'ping', 'dig', 'nslookup', 'nmap', 'http', 'https', 'kubectl', 'aws', 'gcloud', 'az', 'uvx'])
 /** Commands that reach the network only with some of their subcommands. */
-const NET_SUBCOMMANDS                                      = {
+// No prototype: a name looked up here comes from outside, and `toString` or `constructor` must find nothing.
+const NET_SUBCOMMANDS                                      = Object.assign(Object.create(null), {
   git: new Set(['push', 'pull', 'fetch', 'clone', 'ls-remote', 'submodule update', 'remote update']),
   svn: new Set(['checkout', 'co', 'update', 'up', 'commit', 'ci', 'export']),
   hg: new Set(['clone', 'pull', 'push', 'incoming', 'outgoing']),
@@ -90,7 +100,7 @@ const NET_SUBCOMMANDS                                      = {
   helm: new Set(['install', 'upgrade', 'pull', 'push', 'repo', 'search', 'dependency']),
   openssl: new Set(['s_client']),
   claude: new Set(['update', 'install', 'plugin install', 'plugin update', 'plugin marketplace add', 'plugin marketplace update']),
-}
+})
 /** Programs that Python runs as a module: `python -m pip install` is `pip install`. */
 const PY_MODULES = new Set(['pip', 'uv', 'pipx', 'poetry'])
 
@@ -98,7 +108,8 @@ const PY_MODULES = new Set(['pip', 'uv', 'pipx', 'poetry'])
  * Commands that run another command: the one that counts is the one they run. Each lists its flags that take a word
  * after them; `skip` is how many words of its own follow the flags, and with a flag in `asks` it runs nothing.
  */
-const WRAPPERS                                                                                         = {
+// No prototype: a name looked up here comes from outside, and `toString` or `constructor` must find nothing.
+const WRAPPERS                                                                                         = Object.assign(Object.create(null), {
   sudo: { takes: ['-u', '-g', '-p', '-h', '-C', '-D', '-R', '-T', '-U', '-r', '-t', '--user', '--group', '--prompt', '--host', '--close-from', '--chdir', '--chroot', '--command-timeout', '--other-user', '--role', '--type'] },
   doas: { takes: ['-u', '-C'] },
   env: { takes: ['-u', '-C', '--unset', '--chdir'] },
@@ -111,9 +122,9 @@ const WRAPPERS                                                                  
   caffeinate: { takes: ['-t', '-w'] },
   command: { asks: ['-v', '-V'] },
   exec: { takes: ['-a'] },
-  xargs: { takes: ['-n', '-I', '-P', '-L', '-d', '-E', '-s', '-a', '-J', '-R'] },
+  xargs: { takes: ['-n', '-I', '-P', '-L', '-d', '-E', '-s', '-a', '-J', '-R', '--max-args', '--max-procs', '--max-lines', '--max-chars', '--delimiter', '--eof', '--arg-file', '--process-slot-var'] },
   watch: { takes: ['-n', '--interval'] },
-}
+})
 /** A word that sets a variable before a command: `NAME=…`, `NAME+=…`, `NAME[i]=…`. Its value is no command and no name. */
 const ASSIGNMENT = /^[A-Za-z_]\w*(?:\[[^\]]*\])?\+?=/
 /** A word that sends input or output somewhere, as it may stand before a command: `2>/dev/null`, `<<<"text"`, `>out`, `&>log`. */
@@ -137,6 +148,67 @@ function start(words          , from = 0)         {
 const GIT_TAKES = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--config-env'])
 const DOCKER_TAKES = new Set(['-c', '--context', '-H', '--host', '--config', '-l', '--log-level', '-f', '--file', '-p', '--project-name', '--profile', '--env-file', '--project-directory'])
 
+/**
+ * Flags of the other commands with network subcommands that take a word after them and come before the subcommand:
+ * `npm --prefix app install`, `helm --kubeconfig k install`. A flag not listed here stands alone or carries its value
+ * after `=`, as in `terraform -chdir=prod apply`.
+ */
+// No prototype, as in `NET_SUBCOMMANDS`.
+const BEFORE_SUBCOMMAND                                      = Object.assign(Object.create(null), {
+  npm: new Set(['--prefix', '-C', '--workspace', '-w', '--registry', '--userconfig', '--cache', '--loglevel']),
+  pnpm: new Set(['-C', '--dir', '--filter', '-F', '--prefix', '--registry', '--store-dir', '--loglevel', '--reporter']),
+  yarn: new Set(['--cwd', '--registry', '--cache-folder', '--modules-folder', '--use-yarnrc']),
+  bun: new Set(['--cwd', '--config', '-c']),
+  pip: new Set(['--cache-dir', '--python', '--log', '--proxy', '--cert', '--client-cert', '--trusted-host', '--index-url', '-i', '--extra-index-url', '--retries', '--timeout', '--exists-action']),
+  uv: new Set(['--directory', '--project', '--config-file', '--cache-dir', '--python', '-p', '--color', '--allow-insecure-host']),
+  poetry: new Set(['-C', '--directory', '-P', '--project']),
+  cargo: new Set(['--config', '-C', '-Z', '--color']),
+  go: new Set(['-C']),
+  apt: new Set(['-o', '--option', '-c', '--config-file', '-t', '--target-release']),
+  'apt-get': new Set(['-o', '--option', '-c', '--config-file', '-t', '--target-release']),
+  helm: new Set(['--kubeconfig', '--kube-context', '-n', '--namespace', '--registry-config', '--repository-config', '--repository-cache', '--kube-apiserver', '--kube-token', '--kube-as-user', '--kube-ca-file', '--burst-limit', '--qps']),
+  svn: new Set(['--username', '--password', '--config-dir', '--config-option']),
+  hg: new Set(['-R', '--repository', '--cwd', '--config', '--encoding']),
+})
+const NO_FLAGS                      = new Set()
+
+/**
+ * The module `python -m` runs, and the words after it: past python's own flags, `-u -m pip` and `-mpip` alike. With
+ * `-c` python runs a text, and with a file's name a file: no module then.
+ */
+function pythonModule(words          )                                 {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i] ?? ''
+    if (!word.startsWith('-') || word.startsWith('--')) return undefined
+    const m = /^-([A-Za-z]*?)m(.*)$/.exec(word)
+    if (m !== null && !(m[1] ?? '').includes('c')) return m[2] !== '' ? [m[2] ?? '', words.slice(i + 1)] : [words[i + 1] ?? '', words.slice(i + 2)]
+    if (word.includes('c')) return undefined
+    // `-W` and `-X` have a word of their own after them.
+    if (/^-[A-Za-z]*[WX]$/.test(word)) i++
+  }
+  return undefined
+}
+
+/**
+ * The line a shell is handed with `-c`: the first word that is no flag, once a `-c` has stood before it. The `c` may
+ * be anywhere in a group of flags (`-ce`, `-xc`), `-o` and `-O` have a word of their own after them, and `--` ends
+ * the flags. With no `-c` the first such word is a script's name, and there is no line.
+ */
+function handedLine(words          )                     {
+  let isLine = false
+  for (let i = 1; i < words.length; i++) {
+    const word = words[i] ?? ''
+    if (word === '--') {
+      if (!isLine) return undefined
+    } else if (/^[-+][A-Za-z]+$/.test(word)) {
+      if (word.startsWith('-') && word.includes('c')) isLine = true
+      if (/[oO]/.test(word)) i++
+    } else if (word === '--rcfile' || word === '--init-file') i++
+    else if (!word.startsWith('-') && !word.startsWith('+')) return isLine ? unquoted(word) : undefined
+  }
+  return undefined
+}
+
 /** The words after the flags: a flag in `takes` has a word of its own after it. */
 const pastFlags = (words          , takes                                )           => {
   let i = 0
@@ -157,7 +229,8 @@ function splitString(words          , takes                   )                 
     const m = /^--split-string(?:=([^]*))?$/.exec(word) ?? /^-[A-Za-z0-9]*?S([^]*)$/.exec(word.startsWith('--') ? '' : word)
     if (m === null) continue
     const value = m[1] !== undefined && m[1] !== '' ? m[1] : (words[++i] ?? '')
-    return [...unquoted(value).trim().split(/\s+/).filter(w => w !== ''), ...words.slice(i + 1)]
+    // Cut as a line is: what stands in quotes inside the word stays one word.
+    return [...(unquoted(value).match(WORDS) ?? []), ...words.slice(i + 1)]
   }
   return undefined
 }
@@ -316,14 +389,18 @@ function withoutHereDocuments(command        , cut                     )        
   if (!command.includes('<<')) return command
   const kept           = []
   // `isBare`: the mark was written with no quote and no backslash, so the shell expands the text.
-  const waiting                                                                                     = []
+  const waiting                                                                                                   = []
   // The text of a here-document with a bare mark is expanded: what stands in `$( )` and in backticks runs, and is kept
-  // as lines of its own, once the text has ended. It is held from its first line that could begin a command; the rest
-  // of the text is not read.
+  // as lines of its own, once the text has ended. It is held from its first line that could begin a command, and no
+  // more of it than a line is read for: past that, and where no room is left to keep what it runs, what the text runs
+  // is not known, and `cut` says so.
   const expand = (text          )       => {
     if (text.length === 0) return
     for (const inner of expanded(text.join('\n'))) {
-      if (size >= READ) break
+      if (size >= READ) {
+        if (cut !== undefined) cut.short = true
+        break
+      }
       kept.push(inner)
       size += inner.length + 1
     }
@@ -336,6 +413,9 @@ function withoutHereDocuments(command        , cut                     )        
   // How many `(` stand open in each `$( )`, its own aside, and whether it is arithmetic, `$(( ))`: a shift there is no mark.
   const nested           = []
   const sums            = []
+  // How many `((` stand open outside quotes, over the lines: arithmetic may run on to the next line, and a shift there
+  // is no mark either.
+  let arithmetic = 0
   // How much is kept so far. Past what is read nothing counts, and nothing more is looked at.
   let size = 0
   // Whether the line before ended with a backslash: the two are one line, and a here-document's text begins after it.
@@ -348,7 +428,12 @@ function withoutHereDocuments(command        , cut                     )        
       else if (open.isRun) {
         kept.push(line)
         size += line.length + 1
-      } else if (open.isBare && size < READ && (open.text.length > 0 || line.includes('$(') || line.includes('`'))) open.text.push(line)
+      } else if (open.isBare && (open.text.length > 0 || line.includes('$(') || line.includes('`'))) {
+        if (size < READ && open.held < READ) {
+          open.text.push(line)
+          open.held += line.length + 1
+        } else if (cut !== undefined) cut.short = true
+      }
       continue
     }
     if (size >= READ) {
@@ -402,6 +487,13 @@ function withoutHereDocuments(command        , cut                     )        
           isRun = undefined
         }
       }
+      else if (quote === undefined && c === '(' && line[i + 1] === '(') {
+        arithmetic++
+        i++
+      } else if (quote === undefined && arithmetic > 0 && c === ')' && line[i + 1] === ')') {
+        arithmetic--
+        i++
+      }
       else if (quote === ')' && c === '(') nested[nested.length - 1] = (nested[nested.length - 1] ?? 0) + 1
       else if (quote === ')' && c === ')') {
         if ((nested[nested.length - 1] ?? 0) > 0) nested[nested.length - 1] = (nested[nested.length - 1] ?? 0) - 1
@@ -423,7 +515,7 @@ function withoutHereDocuments(command        , cut                     )        
         const m = HERE_MARK.exec(line)
         const before = line.slice(from, i)
         // A shift inside `(( ))` or the old `$[ ]` is arithmetic.
-        if (m === null || (quote === ')' && sums[sums.length - 1] === true) || before.lastIndexOf('((') > before.lastIndexOf('))') || before.lastIndexOf('$[') > before.lastIndexOf(']')) {
+        if (m === null || arithmetic > 0 || (quote === ')' && sums[sums.length - 1] === true) || before.lastIndexOf('((') > before.lastIndexOf('))') || before.lastIndexOf('$[') > before.lastIndexOf(']')) {
           i++
           continue
         }
@@ -437,7 +529,7 @@ function withoutHereDocuments(command        , cut                     )        
           })
           isRun = SHELLS.has(base(feeds[0])) && given.every(w => w.startsWith('-') && !/^-[a-z]*c$/.test(w))
         }
-        waiting.push({ word: markOf(m[2] ?? ''), tabs: m[1] === '-', isRun, isBare: !/["'\\]/.test(m[2] ?? ''), text: [] })
+        waiting.push({ word: markOf(m[2] ?? ''), tabs: m[1] === '-', isRun, isBare: !/["'\\]/.test(m[2] ?? ''), text: [], held: 0 })
         i = HERE_MARK.lastIndex - 1
       }
     }
@@ -707,11 +799,14 @@ const named = (name        , command        )          => {
 }
 
 /** The name a memory command goes by: its own, or the word after it when the person listed that word as a subcommand. */
-function memoryLabel(words          , setup       )         {
+function memoryLabel(words          , setup       , anyCase = false)         {
   const head = base(words[0])
-  if (!setup.memoryCommands.includes(head)) return stem(base(RUNNERS.has(head) && words[1] ? words[1] : words[0]))
+  // PowerShell does not tell cases apart: `Recall` is the `recall` of `memoryCommands`, and `Search` its `search`.
+  const isListed = anyCase ? setup.memoryCommands.some(c => c.toLowerCase() === head.toLowerCase()) : setup.memoryCommands.includes(head)
+  if (!isListed) return stem(base(RUNNERS.has(head) && words[1] ? words[1] : words[0]))
   const sub = words[1] ?? ''
-  return setup.memorySubcommands.has(sub) ? sub : head
+  if (setup.memorySubcommands.has(sub)) return sub
+  return anyCase && setup.memorySubcommands.has(sub.toLowerCase()) ? sub.toLowerCase() : head
 }
 
 /** The line of a shell tool. `powershell` adds PowerShell's own command names and reads every name in lower case. */
@@ -792,11 +887,7 @@ function classifyShell(command        , description        , setup       , power
     if (!ps && depth < 3) {
       let line                    
       if (head === 'eval') line = outer.slice(1).map(unquoted).join(' ')
-      else if (SHELLS.has(head)) {
-        const at = outer.findIndex((w, i) => i > 0 && !w.startsWith('-'))
-        const flag = outer.findIndex((w, i) => i > 0 && /^-[a-z]*c$/.test(w))
-        if (flag > 0 && (at < 0 || at > flag) && outer[flag + 1] !== undefined) line = unquoted(outer[flag + 1] ?? '')
-      }
+      else if (SHELLS.has(head)) line = handedLine(outer)
       // The line handed over may hold here-documents of its own: their text is no command there either.
       if (line !== undefined) return segments(withoutHereDocuments(line).slice(0, READ), deep, true).flatMap(inner => commands(inner, deep, depth + 1))
     }
@@ -814,9 +905,12 @@ function classifyShell(command        , description        , setup       , power
         const text = outer.slice(1).map(w => w.replace(/^-command:/i, '')).find(w => !w.startsWith('-'))
         if (isText(text)) return [outer, ...handed(unquoted(text ?? ''), true)]
       }
-      const flag = shell === 'pwsh' || shell === 'powershell' ? outer.findIndex((w, i) => i > 0 && /^-(?:c|command|commandwithargs|cwa)$/i.test(w)) : shell === 'cmd' ? outer.findIndex((w, i) => i > 0 && /^\/[ck]$/i.test(w)) : -1
-      if (flag > 0 && outer[flag + 1] !== undefined) {
-        const rest = outer.slice(flag + 1)
+      // The text may be written onto the flag: `cmd /c"…"`, `pwsh -Command:'…'`.
+      const onFlag = shell === 'pwsh' || shell === 'powershell' ? /^-(?:c|command|commandwithargs|cwa)(?::(.+))?$/is : shell === 'cmd' ? /^\/[ck](.+)?$/is : undefined
+      const flag = onFlag === undefined ? -1 : outer.findIndex((w, i) => i > 0 && onFlag.test(w))
+      const written = flag > 0 ? onFlag?.exec(outer[flag] ?? '')?.[1] : undefined
+      if (flag > 0 && (written !== undefined || outer[flag + 1] !== undefined)) {
+        const rest = written !== undefined ? [written, ...outer.slice(flag + 1)] : outer.slice(flag + 1)
         const isPs = shell !== 'cmd'
         return [outer, ...(isText(rest[0]) ? handed(unquoted(rest[0] ?? ''), isPs) : commands(own(rest, isPs), deep, depth + 1, isPs))]
       }
@@ -847,12 +941,24 @@ function classifyShell(command        , description        , setup       , power
     let head = name(words[0])
     let rest = words.slice(1)
     if (NET_WORDS.has(head) || ((powershell || inPowerShell.has(words)) && PS_NET_WORDS.has(head.toLowerCase()))) return true
-    if (/^(?:python[\d.]*|py)$/.test(head) && rest[0] === '-m' && PY_MODULES.has(rest[1] ?? '')) [head, rest] = [rest[1] ?? '', rest.slice(2)]
-    if (head === 'uv' && rest[0] === 'pip') [head, rest] = ['pip', rest.slice(1)]
+    if (/^(?:python[\d.]*|py)$/.test(head)) {
+      const module = pythonModule(rest)
+      if (module !== undefined && PY_MODULES.has(module[0])) [head, rest] = module
+    }
     // pip3 and pip3.12 are pip.
     if (/^pip[\d.]+$/.test(head)) head = 'pip'
+    // The subcommand stands after the command's own flags: `apt-get -y install`, `npm --prefix app install`.
+    const past = ()       => {
+      if (head !== 'git' && head !== 'docker' && NET_SUBCOMMANDS[head] !== undefined) rest = pastFlags(rest, BEFORE_SUBCOMMAND[head] ?? NO_FLAGS)
+    }
+    past()
+    if (head === 'uv' && rest[0] === 'pip') {
+      head = 'pip'
+      rest = rest.slice(1)
+      past()
+    }
     // yarn with no subcommand installs.
-    if (head === 'yarn' && rest.every(w => w.startsWith('-'))) return true
+    if (head === 'yarn' && rest.length === 0) return true
     if (head === 'git') rest = pastFlags(rest, GIT_TAKES)
     if (head === 'docker') {
       rest = pastFlags(rest, DOCKER_TAKES)
@@ -882,10 +988,12 @@ function classifyShell(command        , description        , setup       , power
     followed = 0
     return segments(read, true, !powershell, powershell).map(words => own(words)).flatMap(words => commands(words, true)).some(words => !left(words) && isNet(words))
   }
+  // A name the person wrote in an option, as `name` reads a command's: in lower case on a PowerShell line.
+  const written = (command        )         => (powershell ? command.toLowerCase() : command)
   const isMemory = (words          )          => {
     const head = name(words[0])
-    const script = RUNNERS.has(head) && words[1] ? base(words[1]) : ''
-    return setup.memoryCommands.some(c => named(head, c) || named(script, c))
+    const script = RUNNERS.has(head) && words[1] ? name(words[1]) : ''
+    return setup.memoryCommands.some(c => named(head, written(c)) || named(script, written(c)))
   }
   const remembered = run.find(isMemory)
   if (remembered !== undefined) {
@@ -893,15 +1001,15 @@ function classifyShell(command        , description        , setup       , power
     // the network takes the line to Network, as it does for a command of `commandStations`: `recall x; curl y` sends
     // something out, and Memory would say it did not.
     if (run.some(words => !isMemory(words) && isNet(words)) || reaches(isMemory)) return { station: 'web', label }
-    return { station: 'memory', label: memoryLabel(remembered, setup) }
+    return { station: 'memory', label: memoryLabel(remembered, setup, powershell) }
   }
   // The station the person put a command on, by the rule `memoryCommands` goes by: found wherever a command is, so
   // behind `sudo`, in a line handed to `bash -c` and in a container as well. Memory was asked first, so it wins.
   const placed = (words          )                        => {
     const head = name(words[0])
-    const script = RUNNERS.has(head) && words[1] ? base(words[1]) : ''
+    const script = RUNNERS.has(head) && words[1] ? name(words[1]) : ''
     for (const [command, station] of setup.commandStations) {
-      if (named(head, command) || named(script, command)) return station
+      if (named(head, written(command)) || named(script, written(command))) return station
     }
     return undefined
   }
@@ -970,7 +1078,9 @@ export function classify(tool        , input                         , setup    
     case 'Agent':
       return { station: 'agents', label: str(input.description) || t.subagent }
     case 'Monitor':
-      return { station: 'shell', label: str(input.description) || tool }
+      // Named as a shell command is: by its description, or else by its command's name if that is known, or the word
+      // `shell`. The station stays Shell's.
+      return { station: 'shell', label: str(input.description) || classifyShell(str(input.command), '', setup).label }
     case 'Workflow':
       return { station: 'agents', label: t.workflow }
     case 'SendMessage':
@@ -1066,6 +1176,8 @@ export function shortModel(model        )         {
 }
 
 export function formatMs(ms        , t         )         {
+  // A time that is no number reads as none.
+  if (!Number.isFinite(ms)) return t.ms(1)
   // Rounded before the unit is chosen, so that no part reaches the size of the next unit: never `1 min 60 s`.
   const tenths = Math.round(ms / 100)
   const seconds = Math.round(ms / 1000)
@@ -1082,7 +1194,8 @@ export function formatMs(ms        , t         )         {
  * mark, and short, so that it fits a row's time column and a station's count line.
  */
 export function formatTokens(tokens        )         {
-  const n = Math.max(0, Math.round(tokens))
+  // A count that is no number reads as none.
+  const n = Number.isFinite(tokens) ? Math.max(0, Math.round(tokens)) : 0
   if (n < 1000) return String(n)
   const k = Math.round(n / 1000)
   return k < 1000 ? `${k}k` : `${Math.round(n / 1_000_000)}M`
