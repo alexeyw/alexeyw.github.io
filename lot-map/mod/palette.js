@@ -1,4 +1,4 @@
-// lot-map v0.15.0, hooks/palette.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.15.1, hooks/palette.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // The map's colors: the dark and the light palette, the rules that turn one into the other, and the names a person writes for them.
 
                        
@@ -64,7 +64,8 @@ export const lightRules = (own                   = {})         =>
     .join('')}}</style>`
 
 /** The names a person writes for the places of the palette. */
-export const COLOR_NAMES                                = {
+// No prototype: a name looked up here comes from outside, and `toString` or `constructor` must find nothing.
+export const COLOR_NAMES                                = Object.assign(Object.create(null), {
   background: 'ground',
   node: 'raised',
   line: 'line',
@@ -78,4 +79,4 @@ export const COLOR_NAMES                                = {
   memory: 'mem',
   memoryActive: 'memHot',
   route: 'trail',
-}
+})
