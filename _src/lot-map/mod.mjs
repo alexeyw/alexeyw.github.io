@@ -1,5 +1,5 @@
-// Makes the landing's copy of lot-map's own drawing: six files of the mod at one tag, types stripped and `.js` added to
-// their imports, written as browser modules into ../../lot-map/mod/. Run: node mod.mjs [tag] (default v0.15.2).
+// Makes the landing's copy of lot-map's own drawing: eight files of the mod at one tag, types stripped and `.js` added to
+// their imports, written as browser modules into ../../lot-map/mod/. Run: node mod.mjs [tag] (default v0.15.3).
 // The files are read with `git show` from the lot-map checkout; its branch and working tree are not touched.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -7,10 +7,10 @@ import { stripTypeScriptTypes } from 'node:module'
 import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
-const TAG = process.argv[2] ?? 'v0.15.2'
+const TAG = process.argv[2] ?? 'v0.15.3'
 const REPO = `${homedir()}/ClaudeCodeProjects/lot-map`
 const OUT = fileURLToPath(new URL('../../lot-map/mod/', import.meta.url))
-const FILES = ['classify', 'draw', 'feed', 'palette', 'setup', 'text']
+const FILES = ['classify', 'draw', 'feed', 'label', 'palette', 'setup', 'shell', 'text']
 mkdirSync(OUT, { recursive: true })
 for (const name of FILES) {
   const source = execFileSync('git', ['-C', REPO, 'show', `${TAG}:hooks/${name}.ts`], { encoding: 'utf8', maxBuffer: 1 << 24 })
