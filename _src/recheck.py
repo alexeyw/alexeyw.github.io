@@ -7,6 +7,8 @@ Usage:  python3 dossier/_src/recheck.py [--dry-run]
 2. Compares the fresh figures with the ones the public repository was built from.
 3. If a figure changed, or the published check is older than STALE_DAYS, copies the rebuilt site into a
    fresh clone on its own branch, commits, pushes and opens a pull request. Merging stays a person's decision.
+4. Closes the open pull requests of earlier re-checks (head branch `recheck-<date>`) that a later check has
+   overtaken: one already in `main`, or the one just opened. Their branches stay.
 
 Exit codes: 0 nothing to do or pull request opened, 2 a source is gone or the build failed, 3 git or gh failed.
 --dry-run does everything except push and open the pull request, and says what it would have sent.
@@ -48,6 +50,40 @@ def changes(old, new):
     return out
 
 
+def overtaken(prs, day, keep=None):
+    """The open pull requests of earlier re-checks that a check of `day` leaves behind: head branch `recheck-<date>`
+    with a date before `day`, other than the branch `keep`. One of the same day stays: it may hold the later figures.
+    A branch of another name is never touched."""
+    out = []
+    for pr in prs:
+        head = pr['headRefName']
+        if head == keep or not head.startswith('recheck-'):
+            continue
+        try:
+            when = dt.date.fromisoformat(head[len('recheck-'):])
+        except ValueError:
+            continue
+        if when < dt.date.fromisoformat(day):
+            out.append(pr)
+    return sorted(out, key=lambda pr: pr['number'])
+
+
+def close_overtaken(clone, day, why, dry_run, keep=None):
+    """Closes them, each with one line that says why. Merging stays a person's decision; closing what a later check
+    has overtaken is this script's own housekeeping."""
+    try:
+        prs = json.loads(run('gh', 'pr', 'list', '--state', 'open', '--limit', '100', '--json', 'number,headRefName', cwd=clone))
+        for pr in overtaken(prs, day, keep):
+            if dry_run:
+                print(f'Dry run: would close #{pr["number"]} ({pr["headRefName"]}): {why}')
+                continue
+            run('gh', 'pr', 'close', str(pr['number']), '--comment', f'Closed without merging: {why}', cwd=clone)
+            print(f'Closed #{pr["number"]} ({pr["headRefName"]}).')
+    except subprocess.CalledProcessError as e:
+        # Housekeeping never stops the re-check itself: say what failed and go on.
+        print('An earlier re-check could not be closed:', e.stdout, e.stderr, sep='\n')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry-run', action='store_true')
@@ -67,6 +103,8 @@ def main():
             published = json.loads((clone / '_src' / 'facts.json').read_text())
             moved = changes(published['facts'], fresh['facts'])
             age = (dt.date.fromisoformat(fresh['checked']) - dt.date.fromisoformat(published['checked'])).days
+            # A site rebuilt by hand after a re-check leaves that re-check's pull request open with older figures.
+            close_overtaken(clone, published['checked'], f'`main` holds a later check of the same sources, of {published["checked"]}.', a.dry_run)
             if not moved and age < STALE_DAYS:
                 print(f'Nothing moved, and the published check is {age} days old. No pull request.')
                 return 0
@@ -94,7 +132,10 @@ def main():
             run('git', 'add', '-A', cwd=clone)
             run('git', 'commit', '-q', '-m', title, '-m', body, cwd=clone)
             run('git', 'push', '-q', '-u', 'origin', branch, cwd=clone)
-            print(run('gh', 'pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body', body, cwd=clone))
+            opened = run('gh', 'pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body', body, cwd=clone)
+            print(opened)
+            # Only now, with the new one open: an earlier re-check still waiting is replaced by this one.
+            close_overtaken(clone, fresh['checked'], f'a later check of the same sources, of {fresh["checked"]}, is in {opened}', False, keep=branch)
             return 0
         except subprocess.CalledProcessError as e:
             print(e.stdout, e.stderr, sep='\n')
