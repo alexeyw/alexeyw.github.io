@@ -1,4 +1,4 @@
-// lot-map v0.15.3, hooks/label.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.16.0, hooks/label.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // The small tools every label is made with: a text cut and cleaned, a path's last two parts, an address's host,
 // and how a time, a count of tokens and a model's name are written. Nothing here touches the engine.
                                     
