@@ -1,4 +1,4 @@
-// lot-map v0.15.3, hooks/setup.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.16.0, hooks/setup.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // What the map is made of and what the person set: the stations, and the mod's options made ready to use.
 // Nothing here touches the engine.
                                          
@@ -77,6 +77,11 @@ function ring(x        , y        , r        )         {
                                               
                                                                                                                                   
                    
+     
+                                                                                                               
+                                                                                                            
+     
+                   
  
 
 /** Cell height over width as iTerm2 draws Monaco 12: the default. */
@@ -85,6 +90,15 @@ const CELL_SHAPE = 2.4
 function cellShapeFrom(value         )         {
   const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN
   return Number.isFinite(n) && n >= 1.2 && n <= 4 ? n : CELL_SHAPE
+}
+
+/** The terminal picture's own pace, in frames a second: what kitty 0.50 on macOS was seen to show (PRINCIPLES.md). */
+export const FRAME_RATE = 5
+
+/** A whole number of frames from 1 to 30, as a number or as its digits; anything else keeps the mod's own pace. */
+function frameRateFrom(value         )         {
+  const n = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN
+  return Number.isInteger(n) && n >= 1 && n <= 30 ? n : FRAME_RATE
 }
 
 /** The stations an MCP server may be put on. Memory has `memoryServers`; the model and the hooks are not where a tool runs. */
@@ -144,6 +158,7 @@ export function setupFrom(options                                    = {})      
     logRows: options.logRows === 'fill' ? 'fill' : 16,
     terminalView: options.terminalView === 'picture' || options.terminalView === 'braille' ? options.terminalView : 'text',
     cellShape: cellShapeFrom(options.cellShape),
+    frameRate: frameRateFrom(options.frameRate),
   }
 }
 

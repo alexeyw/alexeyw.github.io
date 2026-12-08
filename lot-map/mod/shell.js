@@ -1,4 +1,4 @@
-// lot-map v0.15.3, hooks/shell.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.16.0, hooks/shell.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // A shell line read for its name and its station: Bash and PowerShell, wrappers, here-documents and pipes.
 // A name, never content. Nothing here touches the engine.
                                          
