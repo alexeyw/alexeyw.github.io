@@ -1,8 +1,8 @@
 {
-  "checked": "2026-12-08",
+  "checked": "2026-12-14",
   "facts": {
-    "stars": 69,
-    "forks": 11,
+    "stars": 73,
+    "forks": 13,
     "release": "0.15.0",
     "releases": 22,
     "commits": 2097,
@@ -39,9 +39,9 @@
       "Room",
       "WorkManager"
     ],
-    "lot_stars": 1274,
-    "lot_forks": 136,
-    "lot_prs": 153,
+    "lot_stars": 1295,
+    "lot_forks": 140,
+    "lot_prs": 154,
     "lot_commits": 157,
     "lot_outside": 23,
     "lot_langs": 9,
