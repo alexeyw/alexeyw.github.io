@@ -1,4 +1,4 @@
-// lot-map v0.16.1, hooks/text.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
+// lot-map v0.16.3, hooks/text.ts with its types stripped and .js added to its imports; nothing else changed. MIT, github.com/alexeyw/lot-map
 // Every word the map shows, in each language it speaks.
 // A new language is one more table here and one more value of `language` in plugin.json.
                                          
@@ -18,6 +18,8 @@
                                      
                     
                      
+                     
+                    
                      
                              
                   
@@ -76,6 +78,8 @@ const en          = {
   newMessage: 'new message',
   answerReady: 'answer ready',
   turnAborted: 'turn interrupted',
+  turnFailed: 'turn failed',
+  turnRefused: 'the model refused',
   step: n => `step ${n}`,
   subagent: 'subagent',
   compacting: 'compacting context',
@@ -132,6 +136,8 @@ const ru          = {
   newMessage: 'новое сообщение',
   answerReady: 'ответ готов',
   turnAborted: 'ход прерван',
+  turnFailed: 'ход закончился ошибкой',
+  turnRefused: 'модель отказалась',
   step: n => `шаг ${n}`,
   subagent: 'субагент',
   compacting: 'сжатие контекста',
@@ -188,6 +194,8 @@ const es          = {
   newMessage: 'mensaje nuevo',
   answerReady: 'respuesta lista',
   turnAborted: 'turno interrumpido',
+  turnFailed: 'turno fallido',
+  turnRefused: 'el modelo se negó',
   step: n => `paso ${n}`,
   subagent: 'subagente',
   compacting: 'compactando el contexto',
@@ -244,6 +252,8 @@ const fr          = {
   newMessage: 'nouveau message',
   answerReady: 'réponse prête',
   turnAborted: 'tour interrompu',
+  turnFailed: 'tour en échec',
+  turnRefused: 'refus du modèle',
   step: n => `étape ${n}`,
   subagent: 'sous-agent',
   compacting: 'compactage du contexte',
@@ -300,6 +310,8 @@ const de          = {
   newMessage: 'neue Nachricht',
   answerReady: 'Antwort fertig',
   turnAborted: 'Durchgang abgebrochen',
+  turnFailed: 'Durchgang fehlgeschlagen',
+  turnRefused: 'Modell hat abgelehnt',
   step: n => `Schritt ${n}`,
   subagent: 'Subagent',
   compacting: 'Kontext wird komprimiert',
@@ -356,6 +368,8 @@ const it          = {
   newMessage: 'nuovo messaggio',
   answerReady: 'risposta pronta',
   turnAborted: 'turno interrotto',
+  turnFailed: 'turno fallito',
+  turnRefused: 'rifiuto del modello',
   step: n => `passo ${n}`,
   subagent: 'subagente',
   compacting: 'compattazione del contesto',
@@ -413,6 +427,8 @@ const pt          = {
   newMessage: 'nova mensagem',
   answerReady: 'resposta pronta',
   turnAborted: 'turno interrompido',
+  turnFailed: 'o turno falhou',
+  turnRefused: 'o modelo recusou',
   step: n => `passo ${n}`,
   subagent: 'subagente',
   compacting: 'a compactar o contexto',
@@ -472,6 +488,8 @@ const ptBR          = {
   newMessage: 'nova mensagem',
   answerReady: 'resposta pronta',
   turnAborted: 'rodada interrompida',
+  turnFailed: 'a rodada falhou',
+  turnRefused: 'o modelo recusou',
   step: n => `passo ${n}`,
   subagent: 'subagente',
   compacting: 'compactando o contexto',
@@ -532,6 +550,8 @@ const vi          = {
   newMessage: 'tin nhắn mới',
   answerReady: 'đã có câu trả lời',
   turnAborted: 'lượt bị ngắt',
+  turnFailed: 'lượt bị lỗi',
+  turnRefused: 'mô hình từ chối',
   step: n => `bước ${n}`,
   subagent: 'tác nhân con',
   compacting: 'đang nén ngữ cảnh',
