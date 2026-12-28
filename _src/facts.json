@@ -1,14 +1,14 @@
 {
-  "checked": "2026-12-23",
+  "checked": "2026-12-28",
   "facts": {
-    "stars": 73,
+    "stars": 76,
     "forks": 13,
     "release": "0.15.0",
     "releases": 22,
     "commits": 2099,
     "agent": 17,
     "window": 30,
-    "prs": 622,
+    "prs": 626,
     "golden": 799,
     "workflows": 4,
     "skills": [
@@ -39,9 +39,9 @@
       "Room",
       "WorkManager"
     ],
-    "lot_stars": 1315,
-    "lot_forks": 141,
-    "lot_prs": 165,
+    "lot_stars": 1322,
+    "lot_forks": 139,
+    "lot_prs": 166,
     "lot_commits": 167,
     "lot_outside": 25,
     "lot_langs": 9,
