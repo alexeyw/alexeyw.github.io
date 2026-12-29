@@ -29,13 +29,13 @@
 
 :root{
   color-scheme:dark;
-  --ground:#0a0c11;--raised:#12151c;--line:#272c36;--bone:#ebe6dc;--ash:#9ba1ab;--accent:#e1ac6e;--accent-hot:#f0c595;--edge:#3b414d;--red:#e8654f;--mem:#62c7ba;
+  --ground:#0a0c11;--raised:#12151c;--line:#272c36;--bone:#ebe6dc;--ash:#9ba1ab;--accent:#e1ac6e;--accent-hot:#f0c595;--on-accent:#14100a;--edge:#3b414d;--red:#e8654f;--mem:#62c7ba;
   --mono:"Martian Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   --sans:"Geologica","Segoe UI",system-ui,-apple-system,sans-serif;
   --gutter:max(20px,env(safe-area-inset-left,0px));
 }
 @media (prefers-color-scheme:light){
-  :root{color-scheme:light;--ground:#fbfaf6;--raised:#fff;--line:#ddd8cc;--bone:#1b1e25;--ash:#5c626e;--accent:#96591a;--accent-hot:#7a4409;--edge:#c8c2b4;--red:#b93a26;--mem:#16776d}
+  :root{color-scheme:light;--ground:#fbfaf6;--raised:#fff;--line:#ddd8cc;--bone:#1b1e25;--ash:#5c626e;--accent:#96591a;--accent-hot:#7a4409;--on-accent:#fff;--edge:#c8c2b4;--red:#b93a26;--mem:#16776d}
 }
 *{box-sizing:border-box}
 html{background:var(--ground);scroll-behavior:smooth}
@@ -66,8 +66,8 @@ h1 em{font-style:normal;color:var(--accent)}
 .btn:hover{border-color:var(--accent);color:var(--accent-hot)}
 /* Copy says Copied for a moment: one width for both, so the row beside it does not move. */
 #copy{min-width:7.2em;justify-content:center}
-.btn.solid{background:var(--accent);border-color:var(--accent);color:#14100a}
-.btn.solid:hover{background:var(--accent-hot);border-color:var(--accent-hot);color:#14100a}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.solid:hover{background:var(--accent-hot);border-color:var(--accent-hot);color:var(--on-accent)}
 .under{margin:12px 0 0;font:400 12.5px/1.6 var(--mono);color:var(--ash)}
 
 .replay{padding-top:28px;padding-bottom:64px}
@@ -190,7 +190,7 @@ footer a{color:var(--ash)}
   </div>
   <div class="stage">
     <div class="pane" id="pane">
-      <div class="pane-bar"><span id="pane-title">Work map</span><i>lot-map 0.16.3</i></div>
+      <div class="pane-bar"><span id="pane-title">Work map</span><i>lot-map 0.16.4</i></div>
       <div id="map"></div>
       <div class="progress" aria-hidden="true"><div id="progress"></div></div>
       <div class="feed">
@@ -209,7 +209,7 @@ footer a{color:var(--ash)}
         <p id="tally"></p>
       </div>
       <div class="card">
-        <p class="note"><b>This page runs lot-map's classifier, drawing and row code as released in 0.16.3</b>, with the types stripped and nothing else changed but the file extensions in its imports. Only Claude Code is stood in for: a clock and a list of invented calls. Every path, address, key and name in them is made up.</p>
+        <p class="note"><b>This page runs lot-map's classifier, drawing and row code as released in 0.16.4</b>, with the types stripped and nothing else changed but the file extensions in its imports. Only Claude Code is stood in for: a clock and a list of invented calls. Every path, address, key and name in them is made up.</p>
       </div>
     </div>
   </div>
